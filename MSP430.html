@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MSP430 – Guía rápida en una sola página</title>
+  <meta name="description" content="Página estática que explica qué es el MSP430, sus características, arquitectura, ecosistema de desarrollo y un ejemplo sencillo." />
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121a2b; --muted:#9fb0d0; --fg:#e7eefc; --accent:#7cc3ff;
+      --ok:#5eead4; --warn:#fde68a;
+    }
+    html,body{height:100%;}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; background:linear-gradient(180deg,#0b1220,#0e172d);
+         color:var(--fg); line-height:1.6}
+    .container{max-width:1100px; margin:0 auto; padding:28px 18px}
+    header{display:grid; gap:14px; justify-items:start; padding:28px; border-radius:20px; background:linear-gradient(135deg,#101a33 0%,#0d223d 60%,#0f2a4d 100%); box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    header h1{margin:0; font-size:clamp(28px,4vw,44px)}
+    header p{margin:0; color:var(--muted)}
+    .badge{display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(124,195,255,.15); color:var(--accent); border:1px solid rgba(124,195,255,.35)}
+    nav{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px}
+    nav a{color:var(--fg); text-decoration:none; padding:8px 12px; border:1px solid rgba(255,255,255,.08); border-radius:10px; background:rgba(255,255,255,.02)}
+    section{margin-top:36px; background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:22px; box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    h2{margin-top:0; font-size:clamp(22px,3vw,30px)}
+    .grid{display:grid; gap:18px}
+    @media (min-width:900px){.grid-2{grid-template-columns:1.05fr .95fr}}
+    .card{background:#0f1627; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:16px}
+    .kdb{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; background:#0b1325; border:1px solid rgba(255,255,255,.12); padding:2px 6px; border-radius:6px}
+    ul{margin:0 0 0 18px}
+    .pill{display:inline-block; padding:4px 8px; background:#0b1325; border:1px solid rgba(255,255,255,.08); border-radius:999px; margin:4px 6px 0 0}
+    pre{background:#0b1325; border:1px solid rgba(255,255,255,.1); padding:14px; border-radius:14px; overflow:auto}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:0.95rem}
+    .note{background:rgba(94,234,212,.1); border:1px solid rgba(94,234,212,.35); color:#d1faf5; padding:10px 12px; border-radius:12px}
+    .warn{background:rgba(253,230,138,.08); border:1px solid rgba(253,230,138,.35); color:#fff8dc; padding:10px 12px; border-radius:12px}
+    footer{opacity:.8; text-align:center; padding:32px 12px}
+    .tbl{width:100%; border-collapse:collapse;}
+    .tbl th,.tbl td{padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left}
+    .svgwrap{display:flex; align-items:center; justify-content:center; background:#0b1325; border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Familia de microcontroladores – Texas Instruments</span>
+      <h1>MSP430: ultra bajo consumo en 16&nbsp;bits</h1>
+      <p>Resumen práctico de la arquitectura, periféricos, flujo de desarrollo y un ejemplo “hola LED”. Todo en una sola página estática.</p>
+      <nav>
+        <a href="#que-es">¿Qué es?</a>
+        <a href="#caracteristicas">Características</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#ecosistema">Ecosistema</a>
+        <a href="#ejemplo">Ejemplo</a>
+        <a href="#casos">Casos de uso</a>
+        <a href="#recetas">Recetas rápidas</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </header>
+
+    <section id="que-es" class="grid grid-2">
+      <div>
+        <h2>¿Qué es el MSP430?</h2>
+        <p>
+          <strong>MSP430</strong> es una familia de microcontroladores de <em>Texas Instruments</em> orientada a aplicaciones de
+          <strong>ultra bajo consumo</strong>. Utiliza una CPU RISC de 16&nbsp;bits y ofrece una amplia variedad de periféricos
+          integrados: temporizadores, ADC, comparadores, interfaces serie (I²C, SPI, UART/USCI), RTC y más. Existen
+          sub-familias como <span class="kdb">MSP430G2x</span>, <span class="kdb">MSP430F5xx/6xx</span> y <span class="kdb">MSP430FRxx</span> (con memoria FRAM no volátil de bajo consumo).
+        </p>
+        <div class="note">Punto fuerte: dormir profundo, despertar rápido y ejecutar tareas cortas con consumo mínimo.</div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Especificaciones típicas (depende del modelo)</h3>
+          <ul>
+            <li>CPU RISC 16&nbsp;bits hasta ~25&nbsp;MHz (DCO/XTAL)</li>
+            <li>Modos de bajo consumo LPM0–LPM4</li>
+            <li>Memoria: Flash o FRAM; SRAM integrada</li>
+            <li>ADC10/12/24 bits según dispositivo, DAC en algunos modelos</li>
+            <li>Temporizadores <em>Timer_A</em>, <em>Timer_B</em>, <em>Watchdog</em>, RTC</li>
+            <li>Interfaces: USI/USCI/eUSCI (I²C, SPI, UART)</li>
+            <li>GPIO con resistencias internas y wake-up por interrupción</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="caracteristicas" class="grid grid-2">
+      <div>
+        <h2>Características clave</h2>
+        <ul>
+          <li><strong>Consumo ínfimo:</strong> modos LPM con corriente en µA o nA.</li>
+          <li><strong>Despertar veloz:</strong> latencias de microsegundos desde LPM.</li>
+          <li><strong>Periféricos ricos:</strong> temporización precisa, captura/compare PWM, ADC con <em>sampling</em> flexible.</li>
+          <li><strong>Relojes flexibles:</strong> DCO, VLO, y cristales LFXT/HFXT para 32.768&nbsp;kHz o alta frecuencia.</li>
+          <li><strong>FRAM (FRxx):</strong> escrituras rápidas y de bajo consumo, alta resistencia de ciclos.</li>
+        </ul>
+      </div>
+      <div class="svgwrap" aria-label="Diagrama de bloques simplificado">
+        <svg width="420" height="210" viewBox="0 0 420 210" role="img" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="418" height="208" rx="14" fill="#0c1730" stroke="rgba(255,255,255,.15)" />
+          <rect x="22" y="22" width="170" height="70" rx="10" fill="#102342" stroke="#1e3a8a"/>
+          <text x="107" y="54" fill="#e7eefc" font-size="14" text-anchor="middle">CPU 16‑bit RISC</text>
+          <text x="107" y="72" fill="#9fb0d0" font-size="11" text-anchor="middle">ALU · Registros · NVIC</text>
+          <rect x="22" y="110" width="170" height="70" rx="10" fill="#102342" stroke="#1e3a8a"/>
+          <text x="107" y="142" fill="#e7eefc" font-size="14" text-anchor="middle">Memoria</text>
+          <text x="107" y="160" fill="#9fb0d0" font-size="11" text-anchor="middle">Flash/FRAM · SRAM</text>
+          <rect x="210" y="22" width="180" height="158" rx="10" fill="#102342" stroke="#1e3a8a"/>
+          <text x="300" y="44" fill="#e7eefc" font-size="14" text-anchor="middle">Periféricos</text>
+          <text x="300" y="66" fill="#9fb0d0" font-size="11" text-anchor="middle">Timer_A/B · WDT · RTC</text>
+          <text x="300" y="84" fill="#9fb0d0" font-size="11" text-anchor="middle">ADC · Comparator</text>
+          <text x="300" y="102" fill="#9fb0d0" font-size="11" text-anchor="middle">eUSCI: I²C SPI UART</text>
+          <text x="300" y="120" fill="#9fb0d0" font-size="11" text-anchor="middle">GPIO · PWM</text>
+          <text x="300" y="138" fill="#9fb0d0" font-size="11" text-anchor="middle">Clocks: DCO/LFXT</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="grid grid-2">
+      <div>
+        <h2>Arquitectura y relojes</h2>
+        <ul>
+          <li>Conjunto de instrucciones RISC de 16&nbsp;bits, direccionamiento ortogonal, pila en RAM.</li>
+          <li>Árbol de relojes típico: <span class="kdb">ACLK</span> (baja frecuencia: 32.768&nbsp;kHz), <span class="kdb">MCLK</span> (CPU), <span class="kdb">SMCLK</span> (periféricos).</li>
+          <li><strong>LPM0–LPM4:</strong> apagan dominios de reloj selectivamente para ahorrar energía.</li>
+          <li>Interrupciones pueden “despertar” al MCU para atender eventos de sensores o comunicaciones.</li>
+        </ul>
+        <div class="warn">Consejo: usa ACLK con cristal de 32.768&nbsp;kHz para RTC preciso y Timer_A; emplea DCO para tareas de alta velocidad y vuelve a LPM.</div>
+      </div>
+      <div>
+        <h3>Temporizadores &amp; ADC en acción</h3>
+        <table class="tbl" aria-label="Resumen de periféricos">
+          <thead><tr><th>Periférico</th><th>Para qué sirve</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td>Timer_A/B</td><td>PWM, captura/compare, temporización precisa</td><td>Ideal para motores/LEDs</td></tr>
+            <tr><td>WDT</td><td>Watchdog / intervalo</td><td>Recuperación de fallos</td></tr>
+            <tr><td>ADC10/12</td><td>Lectura analógica</td><td>Disparo por timer, DMA en algunos</td></tr>
+            <tr><td>eUSCI</td><td>UART, SPI, I²C</td><td>Comunicación con sensores/radios</td></tr>
+            <tr><td>RTC</td><td>Reloj en tiempo real</td><td>Alarmas de bajo consumo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ecosistema" class="grid grid-2">
+      <div>
+        <h2>Ecosistema de desarrollo</h2>
+        <ul>
+          <li><strong>IDEs:</strong> Code Composer Studio (TI), IAR Embedded Workbench, o compilación con <span class="kdb">GCC</span> (msp430-elf-gcc).</li>
+          <li><strong>Depuración/Programación:</strong> LaunchPad, XDS110, eZ-FET (en placas de TI).</li>
+          <li><strong>SDK/Bibliotecas:</strong> DriverLib, MSPWare, ejemplos del LaunchPad.</li>
+          <li><strong>Herramientas auxiliares:</strong> Energia (estilo Arduino para MSP430) y Make/CMake para proyectos bare‑metal.</li>
+        </ul>
+        <p class="note">Buenas prácticas: control de versiones (Git), CI para <em>builds</em>, medición de consumo con EnergyTrace (en placas TI compatibles).</p>
+      </div>
+      <div class="card">
+        <h3>Recursos de hardware comunes</h3>
+        <ul>
+          <li>Placas <strong>LaunchPad</strong> (ej. MSP-EXP430G2ET, MSP-EXP430FR2433).</li>
+          <li>Alimentación 1.8–3.6&nbsp;V (según modelo). Pines GPIO 3.3&nbsp;V tolerantes.</li>
+          <li>Oscilador de 32.768&nbsp;kHz opcional para RTC/ACLK.</li>
+          <li>Conectores para shields/boosterpacks y sondas de depuración.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ejemplo" class="grid grid-2">
+      <div>
+        <h2>Ejemplo: parpadeo de LED (MSP430G2553)</h2>
+        <p>Configura el pin P1.0 como salida y usa <em>Timer_A</em> para alternarlo sin ocupar CPU.</p>
+        <pre><code>// Compilar con msp430-elf-gcc (o CCS/IAR)
+#include &lt;msp430.h&gt;
+
+int main(void){
+  WDTCTL = WDTPW | WDTHOLD;           // Detiene watchdog
+  BCSCTL3 |= LFXT1S_2;                // ACLK = VLO (~12 kHz) si no hay cristal
+  P1DIR |= BIT0;                      // P1.0 como salida (LED)
+
+  // Timer_A: toggle P1.0 a ~2 Hz usando ACLK
+  TACCTL0 = CCIE;                     // Interrupción CCR0
+  TACCR0  = 6000;                     // Periodo (depende de ACLK)
+  TACTL   = TASSEL_1 | MC_1 | ID_1;   // ACLK, up mode, /2
+
+  __bis_SR_register(LPM3_bits | GIE); // LPM3 + habilita interrupciones
+}
+
+#pragma vector = TIMER0_A0_VECTOR
+__interrupt void TA0_ISR(void){
+  P1OUT ^= BIT0;                      // Alterna LED
+}
+</code></pre>
+        <p class="warn">Si usas FRAM (FRxx), cambia los nombres de registros de reloj/periféricos según el dispositivo.</p>
+      </div>
+      <div>
+        <h3>Cómo compilar (línea de comandos)</h3>
+        <pre><code># Asumiendo toolchain msp430-elf-gcc instalado
+msp430-elf-gcc -mmcu=msp430g2553 -Os -ffunction-sections -fdata-sections \
+  -Wl,-gc-sections -o blink.elf blink.c
+msp430-elf-objcopy -O ihex blink.elf blink.hex
+# Programar con mspdebug (ejemplo eZ-FET):
+# mspdebug ezfet 'prog blink.elf'
+</code></pre>
+        <div class="note">En LaunchPad G2ET el LED rojo suele estar en P1.0; verifica el <em>datasheet</em> si usas otro modelo.</div>
+      </div>
+    </section>
+
+    <section id="casos">
+      <h2>Casos de uso típicos</h2>
+      <p>
+        Sensores a baterías, medidores de energía, registradores de datos, wearables simples, dispositivos médicos portátiles,
+        controladores de bajo costo, cerraduras electrónicas y nodos de IoT con ciclos de sueño prolongados.
+      </p>
+      <div>
+        <span class="pill">Registradores de temperatura</span>
+        <span class="pill">Contadores de agua/energía</span>
+        <span class="pill">Teclados y HIDs</span>
+        <span class="pill">Relojes/RTC</span>
+        <span class="pill">Sistemas con FRAM</span>
+      </div>
+    </section>
+
+    <section id="recetas" class="grid grid-2">
+      <div>
+        <h2>Recetas rápidas</h2>
+        <ul>
+          <li><strong>Bajo consumo:</strong> usa LPM3 con ACLK=32.768&nbsp;kHz y despierta por RTC o interrupción de GPIO.</li>
+          <li><strong>ADC estable:</strong> dispara conversiones con Timer_A; promedia varias muestras.</li>
+          <li><strong>UART confiable:</strong> eUSCI_A con SMCLK a múltiplos del baudrate; habilita interrupciones RX.</li>
+          <li><strong>FRAM:</strong> coloca buffers que necesiten persistencia y escrituras frecuentes.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Checklist de proyecto</h3>
+        <ul>
+          <li>Elegir familia (G2x, F5xx/6xx, FRxx) según memoria, periféricos y consumo.</li>
+          <li>Seleccionar reloj: cristal 32.768&nbsp;kHz si necesitas RTC preciso.</li>
+          <li>Plan de energía: qué LPM usar y fuentes de <em>wakeup</em>.</li>
+          <li>Definir método de programación/depuración y fixture de producción.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Preguntas frecuentes</h2>
+      <details>
+        <summary>¿MSP430 es de 8, 16 o 32 bits?</summary>
+        <p>La CPU es de <strong>16&nbsp;bits</strong>. Algunas operaciones pueden usar extensiones, pero la arquitectura base es de 16.</p>
+      </details>
+      <details>
+        <summary>¿Qué diferencia hay entre Flash y FRAM?</summary>
+        <p><strong>FRAM</strong> permite escrituras más rápidas, de menor consumo y con mayor resistencia de ciclos que la Flash. Además puede mapearse como memoria de datos.</p>
+      </details>
+      <details>
+        <summary>¿Puedo usar Arduino/Energia?</summary>
+        <p>Sí, el proyecto <em>Energia</em> ofrece una API tipo Arduino para varias LaunchPad MSP430, útil para prototipado rápido.</p>
+      </details>
+    </section>
+
+    <footer>
+      Hecho con ❤️ para estudiantes y makers. Esta es una página estática sin dependencias externas.
+    </footer>
+  </div>
+</body>
+</html>
